@@ -77,6 +77,8 @@ Mutual and self-rating are evaluated **per owner**. A sender address maps to the
 - Alive at exactly the minimum number of observation points (e.g. 7 of 9). If the agent would not be stable with a 90-minute merge window, the note says so.
 - Exactly 3 third-party payers.
 
+Only Grade A agents are named individually in public outputs. Owners can privately see their own agent's grade through the paid Self-Audit (section 8); this does not change any grade or what is published.
+
 ## 5. Known limitations
 
 - **Shared wallets**: payments are recorded per receiving wallet. Agents sharing an agentWallet are treated as one business and only one of them can get A (grades B and below still use each agent's own record).
@@ -325,3 +327,40 @@ The following Ethereum and BNB Chain results were seen before these rules were w
 ### 7.13 Implementation
 
 `score.py` has one flag for each new rule in `CONFIG`: `cross_chain_clusters`, `cross_chain_addresses`, `r3_host_groups` and `exclude_revoked_feedback`. All four are off by default, so Report #1 and Report #2 reproduce byte for byte. `score.py --r3-rules on` turns all four on, and `--chain base|eth|bsc` picks the chain to grade. `probe.py` is unchanged.
+
+## 8. Self-Audit (paid diagnostics for owners)
+
+Published after Report #3. This section adds no grading rule, with one exception: the payment rule in 8.4 applies from Report #4. Reports #1–#3 are not affected.
+
+### 8.1 What it is
+
+The ERC-8004 owner of an agent on Base can pay 1 USDC via x402 on Base to see diagnostics for that agent only, from the latest published report:
+
+- its published grade, and which grade conditions were met: stable, Grade A payments, paid endpoint observed, healthy feedback, and one Grade A per shared wallet
+- per-run liveness and endpoint results in the report window
+- total feedback received, and the total excluded by manipulation filters (one number)
+- the payments, amount and distinct payers counted toward Grade A
+
+Ownership is proven by a signature from the agent's current owner address (EIP-712 or EIP-191; EIP-1271 and ERC-6492 for contract wallets). Agents not observed in the latest report get a free "not observed" answer and are never charged. Self-Audit covers Base only.
+
+The service runs at `https://audit.agentauditoffice.com/v1/self-audit`. It is not available yet; its launch will be announced on agentauditoffice.com.
+
+### 8.2 What it never contains
+
+- data about any other agent
+- how individual filters treated the agent's feedback (no per-filter counts)
+- cluster or network status
+- the number of distinct healthy feedback senders
+- which payments were not counted, or why
+- provisional or between-report grades
+
+### 8.3 Independence
+
+- Paying never changes a grade, the rules or the data used. A purchase is never an input to grading. There is no paid re-check, appeal or priority.
+- Error reports remain free through GitHub Issues or email, and are handled the same way whether or not the reporter paid.
+- AAO does not disclose who bought a Self-Audit. Payments are public USDC transfers to the AAO Treasury (`0xA83d46c94Ed1213C8302E298A1BFED309D11693b`) on Base.
+- Each report states the number of Self-Audits sold in its window and their total in USDC, starting with Report #4. If refunds are made under the terms, the report also states how many.
+
+### 8.4 AAO wallets in payment data (from Report #4)
+
+Self-Audit payments go to the AAO Treasury and are never counted in any agent's payments. From Report #4, any payment or transfer **from** an AAO-controlled wallet is excluded from every agent's payments. AAO-controlled wallets: the Treasury (`0xA83d46c94Ed1213C8302E298A1BFED309D11693b`) and the AAO Farcaster custody wallet (`0xB6A37C3013f7f6D7e0245519E3bE7CE0aC7440dB`). Any further AAO wallet is added to this list before it is used. This covers Self-Audit refunds. AAO never registers an agent from an AAO wallet, and never registers an AAO wallet as an agentWallet.
