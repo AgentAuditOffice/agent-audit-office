@@ -1,6 +1,6 @@
-# Agent Audit Office — ERC-8004 agents on Base
+# Agent Audit Office — ERC-8004 agents on Base, Ethereum and BNB Chain
 
-This repository rates AI agents registered with ERC-8004 (agent0) on Base Mainnet. Each agent is checked automatically for three things: **whether its endpoints actually work**, **whether third parties actually pay it**, and **whether its feedback is inflated**. The result is a grade of A, B, C, or Not rated.
+This repository rates AI agents registered with ERC-8004 (agent0) on Base, Ethereum and BNB Chain (from Report #3; Report #1 and #2 cover Base only). Each agent is checked automatically for three things: **whether its endpoints actually work**, **whether third parties actually pay it**, and **whether its feedback is inflated**. The result is a grade of A, B, C, or Not rated. Grade A requires verified x402 payments and is currently available on Base only.
 
 ## Grades at a glance
 
@@ -34,11 +34,11 @@ Each report is published in its own folder under `reports/` and is not changed a
 <!-- REPORTS:START -->
 | Report | Published | Reference time (UTC) | Grade A | Files |
 |---:|---|---|---:|---|
+| #3 | 2026-12-02 | 2026-12-01 12:00 | 15 | [reports/2026-12-02-report-3/](reports/2026-12-02-report-3/) |
 | #2 | 2026-11-25 | 2026-11-24 12:00 | 14 | [reports/2026-11-25-report-2/](reports/2026-11-25-report-2/) |
 | #1 | 2026-11-18 | 2026-11-17 12:00 | 14 | [reports/2026-11-18-report-1/](reports/2026-11-18-report-1/) |
 <!-- REPORTS:END -->
 
-Next: **Report #3** (planned 2026-12-02) will cover Base, Ethereum and BNB Chain. Its rules were published on 2026-11-21 in [methodology.md](methodology.md) (section 7).
 
 Each report folder contains the methodology as it stood at publication (methodology.md in that folder).
 
