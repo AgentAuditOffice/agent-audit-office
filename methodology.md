@@ -364,3 +364,18 @@ The service runs at `https://audit.agentauditoffice.com/v1/self-audit`. It is no
 ### 8.4 AAO wallets in payment data (from Report #4)
 
 Self-Audit payments go to the AAO Treasury and are never counted in any agent's payments. From Report #4, any payment or transfer **from** an AAO-controlled wallet is excluded from every agent's payments. AAO-controlled wallets: the Treasury (`0xA83d46c94Ed1213C8302E298A1BFED309D11693b`) and the AAO Farcaster custody wallet (`0xB6A37C3013f7f6D7e0245519E3bE7CE0aC7440dB`). Any further AAO wallet is added to this list before it is used. This covers Self-Audit refunds. AAO never registers an agent from an AAO wallet, and never registers an AAO wallet as an agentWallet.
+
+## 9. Report #4 schedule
+
+Published before any Report #4 data is final. Report #4 uses the rules of section 7 on all three chains, plus the payment rule in 8.4, which applies from this report.
+
+| Item | Report #4 |
+|---|---|
+| Reference time (as_of) | 2026-12-08 12:00 UTC (21:00 JST) |
+| Observations (Base, Ethereum, BNB Chain) | Runs that started after 2026-12-01 21:00 JST (the end of Report #3's window) and no later than 2026-12-08 21:00 JST |
+| 90-day payment window (Base only) | 2026-09-09 12:00 to 2026-12-08 12:00 UTC |
+| 30-day payment window (Base only, for the summary) | 2026-11-08 12:00 to 2026-12-08 12:00 UTC |
+| Planned publication | 2026-12-09 (JST) |
+
+- Observation points expected by the cutoff if no run is missed (three runs a day at 08:07 / 14:07 / 20:07 JST): **21 on each chain**. Missed runs reduce this number; the stability rule (at least 6 points) is unchanged.
+- **Candidate lists:** unchanged from Report #3 on all three chains (section 7.4). Agents registered after those lists were fixed are not yet observed. Any refresh will be announced in advance, before the data of the report that uses it is final.
