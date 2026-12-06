@@ -70,6 +70,8 @@ Mutual and self-rating are evaluated **per owner**. A sender address maps to the
 
 "An endpoint judged alive_paid" means at least one observation run judged one of the agent's endpoints alive_paid.
 
+**Recent payment (from Report #5).** Grade A additionally requires at least one counted third-party payment in the 30 days before the reference time. This keeps agents that are no longer used from keeping an A on past payments alone. An agent that meets every other A condition but has no such payment is graded by the B and C conditions. Reports #1–#4 are not affected.
+
 **Agents sharing a wallet** are treated as one business for payments. If several agents with the same agentWallet qualify for A, only one gets A and the rest get B. The representative is chosen by uptime, then number of alive runs, then number of alive_paid runs, then registration age (smallest agentId).
 
 **Notes (`note` column in `results/ratings_A.csv`)** — A-rated agents that sit exactly at a threshold get a note.
@@ -84,6 +86,7 @@ Only Grade A agents are named individually in public outputs. Owners can private
 - **Shared wallets**: payments are recorded per receiving wallet. Agents sharing an agentWallet are treated as one business and only one of them can get A (grades B and below still use each agent's own record).
 - **Self-dealing coverage**: only matches against registered owners and agentWallets. Self-dealing through unregistered wallets is not detected.
 - **Non-x402 payments**: the x402 subgraph only records facilitator-settled payments. Plain USDC transfers are not included.
+- **Facilitator coverage**: the x402 subgraph does not index every x402 facilitator. Payments settled through facilitators it does not index are not counted, so third-party payer counts can be lower than the true number.
 - **Observation network**: GitHub Actions connects from data-center IPs, and some sites (e.g. basescan.org, x.com) answer 403, which is recorded as auth_required.
 - **github.com endpoints** are not judged.
 - **Uneven observation times (first report)**: observations are scheduled three times a day (08:07 / 14:07 / 20:07 JST). During the first report's observation period, however, GitHub Actions scheduled runs were delayed by up to about 3.5 hours or skipped entirely. Some missing runs were filled with manual runs, so observation times and intervals are uneven. Closely spaced runs are merged into observation points, and stability is judged as "at least 6 observation points and alive at 7/9 or more of them". The actual observation times, per-run figures, and which runs were merged are in the "Observation record" section of `results/summary.md`.
@@ -142,7 +145,7 @@ This rule was not applied to Report #1, and Report #1's grades are unchanged.
 - **Additional condition for grade A**: third-party payments must span **at least 3 distinct days** (UTC calendar days). This keeps payments bunched into a short burst from being enough for an A.
 - **New note (payer concentration)**: add a note when the top payer accounts for more than 50% of the amount received.
 - **New note (new wallets)**: add a note when more than 50% of payers used wallets created within 7 days before their first payment to the agent. A wallet's creation date is the earliest of its first self-sent transaction, its smart-wallet deployment, and its first x402 payment; merely receiving funds does not count.
-- **Under consideration for grade A**: require at least one third-party payment within 30 days before the reference time. This keeps agents that are no longer used from earning an A on past payments alone.
+- **Confirmed (moved to section 4, from Report #5)**: Grade A requires at least one counted third-party payment within 30 days before the reference time.
 
 None of these planned changes were applied to Report #1's grades or notes.
 
