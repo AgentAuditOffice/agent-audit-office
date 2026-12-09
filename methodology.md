@@ -13,6 +13,7 @@ Japanese version: [methodology.ja.md](methodology.ja.md)
 | Endpoint liveness | One HTTP request per endpoint, three times a day (08:07 / 14:07 / 20:07 JST) on GitHub Actions | `probe.py` |
 | x402 payments | x402 Base subgraph on The Graph Network (`Cb56epg3EvQ6JRpPfknbkM54QxpzTvLa7mwKNQQfUyoj`) | `fetch_payments.py` |
 | Feedback | agent0 subgraph, `Feedback` entity | `fetch_feedback.py` |
+| USDC transfers between payers (from Report #5, section 4) | Alchemy archive API on Base (`alchemy_getAssetTransfers`), read up to the last block at or before the reference time | `payer_links.py` |
 
 The x402 subgraph ID comes from third-party documentation (Graph Advocate), not The Graph's official docs. A sample of 25 payments was checked against Base public RPC transaction receipts, and recipient, amount and payer matched in all 25 (`verify_payments.py`).
 
@@ -71,6 +72,8 @@ Mutual and self-rating are evaluated **per owner**. A sender address maps to the
 "An endpoint judged alive_paid" means at least one observation run judged one of the agent's endpoints alive_paid.
 
 **Recent payment (from Report #5).** Grade A additionally requires at least one counted third-party payment in the 30 days before the reference time. This keeps agents that are no longer used from keeping an A on past payments alone. An agent that meets every other A condition but has no such payment is graded by the B and C conditions. Reports #1–#4 are not affected.
+
+**Linked payers (from Report #5).** Before distinct third-party payers are counted, payers of the same agent that are linked by funding count as one payer. Payer X and payer Y are linked when X sent Y at least 0.10 USDC on Base within the 180 days before Y's first USDC payment to any registered agentWallet, and strictly before that payment. Links are transitive: a group of linked payers counts once. Only funding before the receiver's first payment counts, so transfers sent later cannot merge payers that are already established. Funding through an intermediary or an exchange is not detected. Transfers are read only up to the last block at or before the reference time, so later transactions cannot change a report. Reports #1–#4 are not affected.
 
 **Agents sharing a wallet** are treated as one business for payments. If several agents with the same agentWallet qualify for A, only one gets A and the rest get B. The representative is chosen by uptime, then number of alive runs, then number of alive_paid runs, then registration age (smallest agentId).
 
@@ -146,6 +149,9 @@ This rule was not applied to Report #1, and Report #1's grades are unchanged.
 - **New note (payer concentration)**: add a note when the top payer accounts for more than 50% of the amount received.
 - **New note (new wallets)**: add a note when more than 50% of payers used wallets created within 7 days before their first payment to the agent. A wallet's creation date is the earliest of its first self-sent transaction, its smart-wallet deployment, and its first x402 payment; merely receiving funds does not count.
 - **Confirmed (moved to section 4, from Report #5)**: Grade A requires at least one counted third-party payment within 30 days before the reference time.
+- **Confirmed (section 4, from Report #5)**: payers linked by funding count as one payer.
+- **Under consideration (burst payers)**: before counting distinct payers, exclude payers that send USDC to many different addresses within minutes (for example, 50 or more addresses within 15 minutes). Not confirmed: some such payers are automated test clients, but genuine clients that pay many services look the same in on-chain data. Not applied to any report.
+- **Under consideration (probe payers)**: exclude payers that pay many registered agents very small amounts (for example, 0.01 USDC or less to 5 or more agentWallets). Not confirmed, for the same reason. Not applied to any report.
 
 None of these planned changes were applied to Report #1's grades or notes.
 
@@ -339,10 +345,10 @@ Published after Report #3. This section adds no grading rule, with one exception
 
 The ERC-8004 owner of an agent on Base can pay 1 USDC via x402 on Base to see diagnostics for that agent only, from the latest published report:
 
-- its published grade, and which grade conditions were met: stable, Grade A payments, paid endpoint observed, healthy feedback, and one Grade A per shared wallet
+- its published grade, and which grade conditions were met: stable, Grade A payments, paid endpoint observed, healthy feedback, and one Grade A per shared wallet; from Report #5 also recent payment (a counted third-party payment in the 30 days before the reference time, section 4)
 - per-run liveness and endpoint results in the report window
 - total feedback received, and the total excluded by manipulation filters (one number)
-- the payments, amount and distinct payers counted toward Grade A
+- the payments, amount and distinct payers counted toward Grade A; from Report #5 the distinct payers are counted after linked payers are merged (section 4), shown as one number without saying which payers were linked
 
 Ownership is proven by a signature from the agent's current owner address (EIP-712 or EIP-191; EIP-1271 and ERC-6492 for contract wallets). Agents not observed in the latest report get a free "not observed" answer and are never charged. Self-Audit covers Base only.
 
