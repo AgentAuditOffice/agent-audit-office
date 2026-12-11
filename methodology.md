@@ -10,8 +10,9 @@ Japanese version: [methodology.ja.md](methodology.ja.md)
 | Data | Source | Script |
 |---|---|---|
 | Agent registry (owner, agentWallet, endpoints, name, description) | The Graph, agent0 subgraph | `fetch_agents.py` |
-| Endpoint liveness | One HTTP request per endpoint, three times a day (08:07 / 14:07 / 20:07 JST) on GitHub Actions | `probe.py` |
-| x402 payments | x402 Base subgraph on The Graph Network (`Cb56epg3EvQ6JRpPfknbkM54QxpzTvLa7mwKNQQfUyoj`) | `fetch_payments.py` |
+| Endpoint liveness | One HTTP request per endpoint, three times a day (08:07 / 14:07 / 20:07 JST) on GitHub Actions. From Report #6, the endpoints probed in each run are those in a registry snapshot taken just before the run (section 7.4) | `probe.py` |
+| x402 payments (Reports #1–#5) | x402 Base subgraph on The Graph Network (`Cb56epg3EvQ6JRpPfknbkM54QxpzTvLa7mwKNQQfUyoj`) | `fetch_payments.py` |
+| x402 payments (from Report #6, section 4) | USDC transfers into each observed agent's agentWallet on Base, from the Alchemy archive API (`alchemy_getAssetTransfers`, `eth_getTransactionByHash`, `eth_getTransactionReceipt`), read up to the last block at or before the reference time. The x402 Base subgraph (`Cb56…yoj`) is kept as a cross-check: every payment it lists must also be found on-chain. | `fetch_payments_onchain.py` |
 | Feedback | agent0 subgraph, `Feedback` entity | `fetch_feedback.py` |
 | USDC transfers between payers (from Report #5, section 4) | Alchemy archive API on Base (`alchemy_getAssetTransfers`), read up to the last block at or before the reference time | `payer_links.py` |
 
@@ -75,6 +76,8 @@ Mutual and self-rating are evaluated **per owner**. A sender address maps to the
 
 **Linked payers (from Report #5).** Before distinct third-party payers are counted, payers of the same agent that are linked by funding count as one payer. Payer X and payer Y are linked when X sent Y at least 0.10 USDC on Base within the 180 days before Y's first USDC payment to any registered agentWallet, and strictly before that payment. Links are transitive: a group of linked payers counts once. Only funding before the receiver's first payment counts, so transfers sent later cannot merge payers that are already established. Funding through an intermediary or an exchange is not detected. Transfers are read only up to the last block at or before the reference time, so later transactions cannot change a report. Reports #1–#4 are not affected.
 
+**What counts as an x402 payment (from Report #6).** A USDC transfer on Base into an agent's agentWallet counts as an x402 payment when the payer signed an EIP-3009 authorization for that transfer (`transferWithAuthorization` or `receiveWithAuthorization` on the USDC contract, called directly or through another contract such as a facilitator's batch contract; identified by USDC's `AuthorizationUsed` event for the payer in the same transaction). This is how x402 settles payments on Base, whichever facilitator submits them, including an agent that settles its own payments. Payments are collected for the agentWallet of every observed agent, both the wallet in the candidate list and the agent's current wallet in the registry fetched for the report. All other payment rules are unchanged. Reports #1–#5 used the x402 subgraph, which indexes only some facilitators, and are not affected.
+
 **Agents sharing a wallet** are treated as one business for payments. If several agents with the same agentWallet qualify for A, only one gets A and the rest get B. The representative is chosen by uptime, then number of alive runs, then number of alive_paid runs, then registration age (smallest agentId).
 
 **Notes (`note` column in `results/ratings_A.csv`)** — A-rated agents that sit exactly at a threshold get a note.
@@ -88,8 +91,13 @@ Only Grade A agents are named individually in public outputs. Owners can private
 
 - **Shared wallets**: payments are recorded per receiving wallet. Agents sharing an agentWallet are treated as one business and only one of them can get A (grades B and below still use each agent's own record).
 - **Self-dealing coverage**: only matches against registered owners and agentWallets. Self-dealing through unregistered wallets is not detected.
-- **Non-x402 payments**: the x402 subgraph only records facilitator-settled payments. Plain USDC transfers are not included.
-- **Facilitator coverage**: the x402 subgraph does not index every x402 facilitator. Payments settled through facilitators it does not index are not counted, so third-party payer counts can be lower than the true number.
+- **Plain USDC transfers are not counted (from Report #6)**, even when they pay for a service. On-chain they cannot be told apart from funding, refunds or exchange withdrawals.
+- **EIP-3009 transfers that are not x402 are counted (from Report #6).** Some wallets and relayers use the same signed authorization for gasless transfers. On-chain these look identical to x402 settlements.
+- **Other payment schemes are not counted (from Report #6):** Permit2-based payments, tokens other than USDC, and networks other than Base.
+- **Payments to an address other than the agentWallet** (for example a separate `payTo` address) are not counted (from Report #6).
+- **Endpoint changes between runs (from Report #6)**: a run probes the endpoints in the snapshot taken just before it, so a change made after that snapshot is probed from the next run.
+- **Reports #1–#5: Non-x402 payments**: the x402 subgraph only records facilitator-settled payments. Plain USDC transfers are not included.
+- **Reports #1–#5: Facilitator coverage**: the x402 subgraph does not index every x402 facilitator. Payments settled through facilitators it does not index are not counted, so third-party payer counts can be lower than the true number.
 - **Observation network**: GitHub Actions connects from data-center IPs, and some sites (e.g. basescan.org, x.com) answer 403, which is recorded as auth_required.
 - **github.com endpoints** are not judged.
 - **Uneven observation times (first report)**: observations are scheduled three times a day (08:07 / 14:07 / 20:07 JST). During the first report's observation period, however, GitHub Actions scheduled runs were delayed by up to about 3.5 hours or skipped entirely. Some missing runs were filled with manual runs, so observation times and intervals are uneven. Closely spaced runs are merged into observation points, and stability is judged as "at least 6 observation points and alive at 7/9 or more of them". The actual observation times, per-run figures, and which runs were merged are in the "Observation record" section of `results/summary.md`.
@@ -212,6 +220,14 @@ These values are fixed now, before the data is final.
 | Feedback | agent0 `Feedback` entity | agent0 `Feedback` entity (same fields as Base) | agent0 `Feedback` entity (same fields as Base) |
 
 **Candidate lists (fixed for Report #3).** Ethereum and BNB Chain candidates are the agents that, on 2026-11-21 (about 05:30 UTC), had at least one MCP / A2A / Web / OASF endpoint or `x402Support = true`. This is the same rule as Base. These lists stay fixed through Report #3, so agents registered later are not observed in Report #3. The Base list is also fixed. Any refresh will be announced for a later report.
+
+**Endpoints probed (correction, from Report #6).** The candidate lists fix which agents are observed, not their endpoints. Section 1 names the agent registry as the source of endpoints, but through Report #5 the probe used the endpoint URLs stored in the candidate lists when they were fixed, so an agent that changed an endpoint later was probed at its old URL (see the Report #5 note; no published grade in Reports #3 and #4 would have differed). From the first observation run that starts after 2026-12-15 21:00 JST:
+
+- Just before each run, AAO fetches the current registry entries of the candidate agents from the agent0 subgraph and probes the MCP / A2A / Web / OASF endpoints currently registered for each candidate agent. The set of candidate agents does not change.
+- The SHA-256 hash of the snapshot (the candidate agents and their endpoints, in a fixed order) is recorded with the run and listed in the report's observation record.
+- If the registry cannot be fetched, the run uses the most recent snapshot that was fetched, and the record says so.
+- A candidate agent that has no endpoint in a run's snapshot, but was probed earlier in the same report window, counts as not alive at that observation point. Removing endpoints therefore never removes failed observation points.
+- A candidate agent that had no endpoint when the lists were fixed and registers one later is observed from the next run, under the same stability rule.
 
 ### 7.5 Rules that apply on every chain
 
@@ -406,3 +422,18 @@ Published before any Report #5 data is final. Report #5 uses the rules of sectio
 
 - Observation points expected by the cutoff if no run is missed (three runs a day at 08:07 / 14:07 / 20:07 JST): **21 on each chain**. Missed runs reduce this number; the stability rule (at least 6 points) is unchanged.
 - **Candidate lists:** unchanged from Report #4 on all three chains (section 7.4). Agents registered after those lists were fixed are not yet observed. Any refresh will be announced in advance, before the data of the report that uses it is final.
+
+## 11. Report #6 schedule
+
+Published before any Report #6 data is final, and before its observation window opens. Report #6 uses the rules of Report #5 (section 10) on all three chains, plus two changes that apply from this report: endpoints probed from a registry snapshot taken before each run (section 7.4), and x402 payments read on-chain under the EIP-3009 rule (sections 1, 4 and 5).
+
+| Item | Report #6 |
+|---|---|
+| Reference time (as_of) | 2026-12-22 12:00 UTC (21:00 JST) |
+| Observations (Base, Ethereum, BNB Chain) | Runs that started after 2026-12-15 21:00 JST (the end of Report #5's window) and no later than 2026-12-22 21:00 JST |
+| 90-day payment window (Base only) | 2026-09-23 12:00 to 2026-12-22 12:00 UTC |
+| 30-day payment window (Base only; the summary and the recent-payment rule) | 2026-11-22 12:00 to 2026-12-22 12:00 UTC |
+| Planned publication | 2026-12-23 (JST) |
+
+- Observation points expected by the cutoff if no run is missed (three runs a day at 08:07 / 14:07 / 20:07 JST): **21 on each chain**. Missed runs reduce this number; the stability rule (at least 6 points) is unchanged.
+- **Candidate lists:** the same agents as in Report #5 on all three chains (section 7.4). Their endpoints come from the snapshot taken before each run. Agents registered after the lists were fixed are not yet observed. Any refresh will be announced in advance, before the data of the report that uses it is final.
