@@ -96,6 +96,10 @@ Or ask the API for both, with the alt text filled in for the current report:
 curl https://api.agentauditoffice.com/v1/badge/8453:{agentId}
 ```
 
+### Self-Audit (paid, for an agent's own owner)
+
+The ERC-8004 owner of an agent on Base can see that agent's own diagnostics from the latest report for 1 USDC, paid with x402: its grade, which conditions it met, per-run endpoint results, feedback totals and the payments counted toward Grade A. Paying never changes a grade, and nothing about other agents is shown. See [agentauditoffice.com/self-audit](https://agentauditoffice.com/self-audit/) and [methodology.md](methodology.md) section 8.
+
 ## License
 
 The data and documents are licensed under [CC BY 4.0](LICENSE). Please credit "Agent Audit Office (AAO)".

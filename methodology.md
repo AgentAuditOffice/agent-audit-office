@@ -352,7 +352,9 @@ The ERC-8004 owner of an agent on Base can pay 1 USDC via x402 on Base to see di
 
 Ownership is proven by a signature from the agent's current owner address (EIP-712 or EIP-191; EIP-1271 and ERC-6492 for contract wallets). Agents not observed in the latest report get a free "not observed" answer and are never charged. Self-Audit covers Base only.
 
-The service runs at `https://audit.agentauditoffice.com/v1/self-audit`. It is not available yet; its launch will be announced on agentauditoffice.com.
+**Free owner status.** With the same signature, the owner can check for free two facts from the latest published report: whether the agent was observed, and whether it is Grade A (yes or no). The grade letter of an agent that is not Grade A, and all grade conditions, are only in the paid diagnostics. A status check is limited to 5 per agent per day and never leads to a payment request. No public output shows whether an agent below Grade A was observed or which grade it received (section 4). Each report states how many free status checks were answered in its window, as one number.
+
+The service runs at `https://audit.agentauditoffice.com/v1/self-audit`. How to use it, the terms and the refund policy are at https://agentauditoffice.com/self-audit/.
 
 ### 8.2 What it never contains
 
@@ -369,6 +371,7 @@ The service runs at `https://audit.agentauditoffice.com/v1/self-audit`. It is no
 - Error reports remain free through GitHub Issues or email, and are handled the same way whether or not the reporter paid.
 - AAO does not disclose who bought a Self-Audit. Payments are public USDC transfers to the AAO Treasury (`0xA83d46c94Ed1213C8302E298A1BFED309D11693b`) on Base.
 - Each report states the number of Self-Audits sold in its window and their total in USDC, starting with Report #4. If refunds are made under the terms, the report also states how many.
+- Free status checks are not purchases. They are never an input to grading, and AAO does not disclose which agents were checked.
 
 ### 8.4 AAO wallets in payment data (from Report #4)
 
