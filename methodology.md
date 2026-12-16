@@ -160,6 +160,7 @@ This rule was not applied to Report #1, and Report #1's grades are unchanged.
 - **New note (new wallets)**: add a note when more than 50% of payers used wallets created within 7 days before their first payment to the agent. A wallet's creation date is the earliest of its first self-sent transaction, its smart-wallet deployment, and its first x402 payment; merely receiving funds does not count.
 - **Confirmed (moved to section 4, from Report #5)**: Grade A requires at least one counted third-party payment within 30 days before the reference time.
 - **Confirmed (section 4, from Report #5)**: payers linked by funding count as one payer.
+- **Scheduled for Report #7**: payers funded directly by the same third wallet count as one payer. This rule follows suggestions by it44 (agentcontrolmap). The exact definition and exclusions will be published before Report #7's data is final (2026-12-29 12:00 UTC).
 - **Under consideration (burst payers)**: before counting distinct payers, exclude payers that send USDC to many different addresses within minutes (for example, 50 or more addresses within 15 minutes). Not confirmed: some such payers are automated test clients, but genuine clients that pay many services look the same in on-chain data. Not applied to any report.
 - **Under consideration (probe payers)**: exclude payers that pay many registered agents very small amounts (for example, 0.01 USDC or less to 5 or more agentWallets). Not confirmed, for the same reason. Not applied to any report.
 
