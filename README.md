@@ -92,7 +92,7 @@ HTML:
 <a href="https://agentauditoffice.com/#a-8453-{agentId}"><img src="https://api.agentauditoffice.com/v1/badge/8453:{agentId}.svg" alt="AAO Grade A" width="206" height="56"></a>
 ```
 
-Or ask the API for both, with the alt text filled in for the current report:
+Or ask the API for both:
 
 ```
 curl https://api.agentauditoffice.com/v1/badge/8453:{agentId}
