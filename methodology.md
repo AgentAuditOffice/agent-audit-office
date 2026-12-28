@@ -459,3 +459,18 @@ Published before any Report #7 data is final, and before its observation window 
 
 - Observation points expected by the cutoff if no run is missed (three runs a day at 08:07 / 14:07 / 20:07 JST): **21 on each chain**. Missed runs reduce this number; the stability rule (at least 6 points) is unchanged.
 - **Candidate lists:** the same agents as in Report #6 on all three chains (section 7.4). Their endpoints come from the snapshot taken before each run. Agents registered after the lists were fixed are not yet observed. Any refresh will be announced in advance, before the data of the report that uses it is final.
+
+## 13. Report #8 schedule
+
+Published before any Report #8 data is final, and before its observation window opens. Report #8 uses the rules of Report #7 (section 12) on all three chains, with no rule changes. Reports #1–#7 are not affected.
+
+| Item | Report #8 |
+|---|---|
+| Reference time (as_of) | 2027-01-05 12:00 UTC (21:00 JST) |
+| Observations (Base, Ethereum, BNB Chain) | Runs that started after 2026-12-29 21:00 JST (the end of Report #7's window) and no later than 2027-01-05 21:00 JST |
+| 90-day payment window (Base only) | 2026-10-07 12:00 to 2027-01-05 12:00 UTC |
+| 30-day payment window (Base only; the summary and the recent-payment rule) | 2026-12-06 12:00 to 2027-01-05 12:00 UTC |
+| Planned publication | 2027-01-06 (JST) |
+
+- Observation points expected by the cutoff if no run is missed (three runs a day at 08:07 / 14:07 / 20:07 JST): **21 on each chain**. Missed runs reduce this number; the stability rule (at least 6 points) is unchanged.
+- **Candidate lists:** the same agents as in Report #7 on all three chains (section 7.4). Their endpoints come from the snapshot taken before each run. Agents registered after the lists were fixed are not yet observed. Any refresh will be announced in advance, before the data of the report that uses it is final.
