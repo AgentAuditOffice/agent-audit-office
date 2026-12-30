@@ -23,6 +23,8 @@ Shared funders (from this report, methodology section 4). Payers of the same age
 
 Shared funders just past the fan-out limit (methodology section 4). The table of that name lists every Grade A agent with two counts: wallets that funded two or more of its counted payers but did not link them only because they had paid 21 to 100 distinct addresses, and the counted payers those wallets funded. Agents with none show 0 and 0. 8 of this report's 14 Grade A agents have a non-zero line. Only counts are published; no wallet is named, and the counts do not imply wrongdoing by any wallet, payer or agent.
 
+Correction (2026-12-30): 7 of the 14 Grade A agents, not 8, have a non-zero line. The table itself was correct.
+
 Endpoints probed from a registry snapshot (methodology section 7.4). In this report's window 63 of 63 snapshots were fetched fresh from the registry and 0 used the fallback. Report #7 has 21 observation points on each chain.
 
 Payment figures. Report #6 and this report both read x402 payments on-chain, so their payment tables can be compared with each other. They cannot be compared with Reports #1 to #5, which used the x402 subgraph.
