@@ -103,6 +103,21 @@ curl https://api.agentauditoffice.com/v1/badge/8453:{agentId}
 
 The ERC-8004 owner of an agent on Base can see that agent's own diagnostics from the latest report for 1 USDC, paid with x402: its grade, which conditions it met, per-run endpoint results, feedback totals and the payments counted toward Grade A. Paying never changes a grade, and nothing about other agents is shown. See [agentauditoffice.com/self-audit](https://agentauditoffice.com/self-audit/) and [methodology.md](methodology.md) section 8.
 
+**Over MCP.** AI agents can use the same Self-Audit at `https://audit.agentauditoffice.com/mcp`, with two tools:
+
+- `lookup_agent_grade`, for a Base ERC-8004 agent (8453:`{agentId}`): Returns the public Grade A details if the agent is Grade A, otherwise status "not_listed". Free; no key needed. Read-only.
+- `self_audit_diagnostics`: Paid Self-Audit (1 USDC on Base, paid with x402) for an ERC-8004 agent on Base that you own. Returns your agent's diagnostics from the latest published AAO report: its grade, the published grade conditions and its observation details. An agent not observed in the report gets a free answer; otherwise the tool asks for an x402 payment of exactly 1 USDC to the AAO Treasury. AAO never holds your keys.
+
+Paying never changes a grade, the rules or the data used. Grade A means the agent met AAO's published criteria in that report; it is not a guarantee of safety or quality.
+
+```json
+{
+  "mcpServers": {
+    "agent-audit-office-self-audit": { "type": "http", "url": "https://audit.agentauditoffice.com/mcp" }
+  }
+}
+```
+
 ## License
 
 The data and documents are licensed under [CC BY 4.0](LICENSE). Please credit "Agent Audit Office (AAO)".
