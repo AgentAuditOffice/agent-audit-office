@@ -504,3 +504,18 @@ Published before any Report #10 data is final, and before its observation window
 
 - Observation points expected by the cutoff if no run is missed (three runs a day at 08:07 / 14:07 / 20:07 JST): **21 on each chain**. Missed runs reduce this number; the stability rule (at least 6 points) is unchanged.
 - **Candidate lists:** the same agents as in Report #9 on all three chains (section 7.4). Their endpoints come from the snapshot taken before each run. Agents registered after the lists were fixed are not yet observed. Any refresh will be announced in advance, before the data of the report that uses it is final.
+
+## 16. Report #11 schedule
+
+Published before any Report #11 data is final, and before its observation window opens. Report #11 uses the rules of Report #10 (section 15) on all three chains, with no rule changes. Reports #1–#10 are not affected. From this section on, times are given in UTC only; the schedule itself is unchanged from earlier sections.
+
+| Item | Report #11 |
+|---|---|
+| Reference time (as_of) | 2027-01-26 12:00 UTC |
+| Observations (Base, Ethereum, BNB Chain) | Runs that started after 2027-01-19 12:00 UTC (the end of Report #10's window) and no later than 2027-01-26 12:00 UTC |
+| 90-day payment window (Base only) | 2026-10-28 12:00 to 2027-01-26 12:00 UTC |
+| 30-day payment window (Base only; the summary and the recent-payment rule) | 2026-12-27 12:00 to 2027-01-26 12:00 UTC |
+| Planned publication | 2027-01-26 15:00 to 2027-01-27 15:00 UTC |
+
+- Observation points expected by the cutoff if no run is missed (three runs a day at 23:07 / 05:07 / 11:07 UTC): **21 on each chain**. Missed runs reduce this number; the stability rule (at least 6 points) is unchanged.
+- **Candidate lists:** the same agents as in Report #10 on all three chains (section 7.4). Their endpoints come from the snapshot taken before each run. Agents registered after the lists were fixed are not yet observed. Any refresh will be announced in advance, before the data of the report that uses it is final.
